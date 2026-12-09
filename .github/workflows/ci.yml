@@ -67,3 +67,17 @@ jobs:
           python scripts/mem.py --root examples/minimal list | grep -q "卡_001"
           git checkout -- examples/minimal/_卡片库.md
           echo "read, search and write verbs all work"
+
+      - name: The compaction audit passes on a fresh install and catches a phantom script
+        run: |
+          mkdir -p /tmp/desk
+          cp -r templates/. /tmp/desk/
+          cp -r scripts /tmp/desk/scripts
+          sed -i "s/【YYYY-MM-DD HH:mm】/$(date +%F) 00:00/" /tmp/desk/_交接.md
+          python scripts/audit.py --root /tmp/desk
+          printf '\n`ghost_script.py`\n' >> /tmp/desk/_操作手册.md
+          if python scripts/audit.py --root /tmp/desk; then
+            echo "::error::the audit accepted a phantom script registration"
+            exit 1
+          fi
+          echo "audit passes on a fresh install and rejects a phantom script"

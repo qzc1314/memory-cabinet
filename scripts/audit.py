@@ -184,6 +184,36 @@ def check_rituals(root: Path, config: dict) -> list[str]:
     return problems
 
 
+PLACEHOLDER_DATE = re.compile(r"【\s*YYYY")
+DEFAULT_EXEMPT = ("_操作手册.md", "_决策_附件.md")
+
+
+def check_placeholders(root: Path, config: dict) -> list[str]:
+    """No live date placeholder may survive initialization.
+
+    Found by using the desk: a fresh install left `【YYYY-MM-DD】 · 建立本桌面`
+    in the changelog, and every checker still reported green. A placeholder that
+    survives looks exactly like a real record.
+
+    Only date placeholders are flagged — content tables (`【词 1】` and friends)
+    are legitimately blank until someone has something to put there. The rules
+    documents are exempt: they carry the format, not a record.
+    """
+    exempt = set(config.get("placeholder_exempt", DEFAULT_EXEMPT))
+    problems = []
+    for path in sorted(root.glob("*.md")):
+        if path.name in exempt:
+            continue
+        try:
+            lines = path.read_text(encoding="utf-8-sig", errors="replace").splitlines()
+        except OSError:
+            continue
+        for number, line in enumerate(lines, 1):
+            if PLACEHOLDER_DATE.search(line):
+                problems.append(f"{path.name}:{number} still carries a date placeholder")
+    return problems
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", default=".")
@@ -202,6 +232,7 @@ def main(argv: list[str] | None = None) -> int:
         ("stale", check_stale(root, config)),
         ("counts", check_counts(root, config)),
         ("rituals", check_rituals(root, config)),
+        ("placeholders", check_placeholders(root, config)),
     ]
 
     failures = 0

@@ -92,3 +92,13 @@ jobs:
           fi
           cp /tmp/manual.bak /tmp/desk/_操作手册.md
           echo "ritual table drift is caught"
+
+      - name: A surviving date placeholder must fail the audit
+        run: |
+          printf -- '- 【YYYY-MM-DD】 · leftover from the template\n' >> /tmp/desk/_修改日志.md
+          if python scripts/audit.py --root /tmp/desk; then
+            echo "::error::the audit accepted a date placeholder that was never filled"
+            exit 1
+          fi
+          sed -i '$ d' /tmp/desk/_修改日志.md
+          echo "an unfilled date placeholder is rejected"

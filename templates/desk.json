@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "index": "_索引.md",
+  "handoff": "_交接.md",
+  "decision": "_决策.md",
+  "cabinet": "_内阁.md",
+  "cards": "_卡片库.md",
+  "hypotheses": "_假设.md",
+  "changelog": "_修改日志.md",
+  "limits": {
+    "_索引.md": 400,
+    "_决策.md": 120,
+    "_交接.md": 80
+  },
+  "stable_layers": ["_索引.md", "_决策.md"]
+}

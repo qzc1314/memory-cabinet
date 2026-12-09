@@ -1,0 +1,49 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  doctor:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ['3.10', '3.12']
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Compile the scripts
+        run: python -m py_compile scripts/*.py
+
+      - name: Check the minimal example
+        run: python scripts/doctor.py --root examples/minimal
+
+      - name: The checker must fail on a dangling pointer
+        run: |
+          printf '见 `_missing_pointer.md`。\n' > examples/minimal/_probe.md
+          if python scripts/check_pointers.py --root examples/minimal; then
+            echo "::error::the pointer checker accepted a dangling reference"
+            exit 1
+          fi
+          rm examples/minimal/_probe.md
+          echo "checker correctly rejected the dangling pointer"
+
+      - name: The structure checker must reject state in a stable layer
+        run: |
+          printf '\n## 当前状态\n\n正在做某件早就做完的事。\n' >> examples/minimal/_索引.md
+          if python scripts/check_structure.py --root examples/minimal; then
+            echo "::error::the structure checker accepted a status section in the index"
+            exit 1
+          fi
+          git checkout -- examples/minimal/_索引.md
+          echo "structure checker correctly rejected state in a stable layer"

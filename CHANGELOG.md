@@ -1,0 +1,24 @@
+# Changelog
+
+## 1.0.0 — 2026-12-09
+
+First public release, extracted from a working desk that had been running a
+long-running creative project for three weeks.
+
+- **Layered desk.** Six layers ordered by decay rate, with a one-way dependency
+  rule (stable layers may never reference volatile ones) and a single permitted
+  home for live state.
+- **Pointer discipline.** `check_pointers.py` resolves every path reference in
+  the desk and reports both dangling entries and the total number checked; a
+  count of zero is treated as a broken scan, not a clean desk.
+- **Structural laws.** `check_structure.py` enforces the line budgets, forbids
+  status sections in stable layers, and flags a handoff that has gone stale.
+- **Legislative procedure.** Decisions live in a short L0 file; changing them
+  requires a separate appendix that defines triggers, a five-step amendment,
+  four reviews and an audit ledger.
+- **Data plane.** `mem.py` appends cards, hypotheses and log entries with
+  automatic numbering, so the agent never hand-maintains growing files.
+- **One entry point.** `doctor.py` runs every check and returns a single exit
+  code.
+- Templates, a minimal example that passes the checks, and CI that also proves
+  the pointer checker fails on a deliberately dangling reference.

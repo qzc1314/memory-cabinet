@@ -95,16 +95,23 @@ def main(argv: list[str] | None = None) -> int:
         if not path.exists():
             problems.append(f"missing handoff file: {handoff_name}")
         else:
-            stamp = newest_date(path.read_text(encoding="utf-8", errors="replace"))
-            if stamp is None:
-                problems.append(f"{handoff_name} carries no date - staleness cannot be detected")
+            content = path.read_text(encoding="utf-8", errors="replace")
+            if "YYYY-MM-DD" in content:
+                problems.append(
+                    f"{handoff_name} still carries the template date placeholder - set it to today "
+                    "so staleness can be detected"
+                )
             else:
-                age = (date.today() - stamp).days
-                if age > args.max_age:
-                    problems.append(
-                        f"{handoff_name} was last dated {stamp.isoformat()} ({age} days ago) - "
-                        "everything below it may be stale"
-                    )
+                stamp = newest_date(content)
+                if stamp is None:
+                    problems.append(f"{handoff_name} carries no date - staleness cannot be detected")
+                else:
+                    age = (date.today() - stamp).days
+                    if age > args.max_age:
+                        problems.append(
+                            f"{handoff_name} was last dated {stamp.isoformat()} ({age} days ago) - "
+                            "everything below it may be stale"
+                        )
 
     print(f"structure checks: {checks}")
     if checks == 0:

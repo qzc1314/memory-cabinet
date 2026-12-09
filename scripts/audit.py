@@ -28,7 +28,6 @@ from pathlib import Path
 
 SCRIPT_MENTION = re.compile(r"([A-Za-z_][\w\-]*\.py)")
 CARD_DATE = re.compile(r"记录日期：\s*(\d{4})-(\d{2})-(\d{2})")
-SECTION = re.compile(r"^##\s+", re.MULTILINE)
 
 
 def run_doctor(root: Path) -> tuple[bool, str]:
@@ -103,21 +102,37 @@ def check_stale(root: Path, config: dict) -> list[str]:
     return problems
 
 
+NUMERALS = {
+    "零": 0, "一": 1, "二": 2, "三": 3, "四": 4, "五": 5,
+    "六": 6, "七": 7, "八": 8, "九": 9, "十": 10,
+}
+SECTION_NUMBER = re.compile(r"^##\s+([零一二三四五六七八九十]+)\s*·", re.MULTILINE)
+
+
 def check_counts(root: Path, config: dict) -> list[str]:
-    """Claimed section counts must match the file."""
+    """Section numbers must be sequential: 零 一 二 … with no gaps and no repeats.
+
+    This is not cosmetic. A patch that inserts a section without renumbering makes
+    every "见 §五" reference in the desk silently point at the wrong place, and
+    nothing else would notice.
+    """
     manual = root / "_操作手册.md"
     if not manual.exists():
         return []
     text = manual.read_text(encoding="utf-8-sig", errors="replace")
-    actual = len(SECTION.findall(text))
-    claimed = re.findall(r"[一二三四五六七八九十]+节操作规矩", text)
-    # Only the manual itself cannot claim its own count; other files are checked by grep in CI.
-    return [] if actual else ["the manual has no sections at all"]
+    numbers = [NUMERALS[name] for name in SECTION_NUMBER.findall(text) if name in NUMERALS]
+    if not numbers:
+        return ["the manual has no numbered sections - headings lost their numbers"]
+    expected = list(range(len(numbers)))
+    if numbers != expected:
+        return [f"manual section numbers are not sequential: got {numbers}, expected {expected}"]
+    return []
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", default=".")
+    parser.add_argument("--record", action="store_true", help="append a one-line record to the changelog")
     args = parser.parse_args(argv)
 
     root = Path(args.root).resolve()
@@ -145,6 +160,14 @@ def main(argv: list[str] | None = None) -> int:
                     print(f"      {line}")
         else:
             print(f"[{label}] ok")
+
+    if args.record:
+        changelog = root / config.get("changelog", "_修改日志.md")
+        if changelog.exists():
+            verdict = "PASS" if failures == 0 else f"FAIL({failures})"
+            with changelog.open("a", encoding="utf-8") as handle:
+                handle.write(f"- {date.today().isoformat()} · 压缩后体检 {verdict}（audit.py）\n")
+            print(f"recorded in {changelog.name}")
 
     print("-" * 52)
     if failures:

@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.0.1 — 2026-12-09
+
+Found by dogfooding the cabinet on its own project, one hour after the first release.
+
+- **A surviving date placeholder now fails the audit.** A fresh desk kept
+  `- 【YYYY-MM-DD】 · 建立本桌面` from the template, and every checker still reported
+  green. `audit.py` scans the data files for surviving date placeholders; the rules
+  documents (`_操作手册.md`, `_决策_附件.md`) are exempt because they carry the format,
+  not a record.
+- **Initialisation drops from four date fills to one.** Only the handoff carries a date
+  placeholder now — it is the one file whose entire purpose is freshness. The index and
+  the decisions point at the change log instead of duplicating a date.
+- **The cabinet no longer carries a creation date.** It contradicted the date policy in
+  the same manual: the cabinet is "just do this", so it has no freshness to record.
+
 ## 1.0.0 — 2026-12-09
 
 First public release, extracted from a working desk that had been running a

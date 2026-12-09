@@ -10,6 +10,27 @@ rules that grow until nobody reads them.
 This is a **constitution** instead of a folder: layers ordered by how fast they decay, a
 pointer discipline that is machine-checked, and a legislative procedure for changing rules.
 
+## What is actually different
+
+Other memory projects answer **"where do things live, and how do I fetch them"**.
+This one answers **"how may a rule change, who may change it, and how do you undo it"**.
+
+| | A memory folder | memory-cabinet |
+|---|---|---|
+| Change a rule | Edit it; the old text is gone | Trigger → five steps → four reviews → ledger, revertable verbatim |
+| Why it exists | Not recorded | Every rule carries "what it prevents" |
+| Who may change it | Anyone | Tiered: the agent does it / the agent proposes / never |
+| Rule bloat | Keep adding | A new rule must name what it replaces |
+| A broken rule | Found months later | Checkers fail immediately |
+
+→ Full procedure: [`docs/governance.md`](docs/governance.md)
+
+**And the honest part**: the link checker, the layered folders and the card library are
+*necessary but not scarce* — a hundred lines of Python covers the first one. They exist so
+that the constitution can be **caught being violated**. Without an enforcement mechanism a
+constitution is just prose.
+
+
 [中文说明](README.zh-CN.md) · [Why it looks like this](docs/architecture.md)
 
 [![build](https://github.com/qzc1314/memory-cabinet/actions/workflows/ci.yml/badge.svg)](https://github.com/qzc1314/memory-cabinet/actions/workflows/ci.yml)

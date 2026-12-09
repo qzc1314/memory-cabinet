@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """Check the structural laws of the desk: size limits, layer discipline, staleness.
 
 The laws enforced here come from real failures, not taste:

@@ -8,7 +8,7 @@
   "hypotheses": "_假设.md",
   "changelog": "_修改日志.md",
   "limits": {
-    "_索引.md": 400,
+    "_索引.md": 150,
     "_决策.md": 120,
     "_交接.md": 80
   },

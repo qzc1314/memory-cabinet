@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """Verify that every path mentioned in the memory desk actually exists.
 
 The rule this enforces: **a pointer that cannot be resolved is worse than no
@@ -26,6 +26,8 @@ FENCE = re.compile(r"^\s*(```|~~~)")
 INLINE = re.compile(r"`([^`\n]{1,200})`")
 LINK = re.compile(r"\[[^\]]*\]\(([^)\s]{1,300})\)")
 LOOKS_LIKE_PATH = re.compile(r"(\.(md|py|json|jsonl|txt|png|jpg|yaml|yml|csv|ps1|cmd)$)|[\\/]")
+# A bare extension (".md") is prose about a file type, not a pointer to one.
+BARE_EXTENSION = re.compile(r"^\.[a-z0-9]{1,6}$")
 SKIP_SCHEMES = ("http://", "https://", "mailto:", "file://", "#", "data:")
 
 
@@ -51,6 +53,8 @@ def resolve(root: Path, source: Path, target: str) -> Path | None:
     # Command lines live in backticks too ("python scripts/mem.py card ...").
     # A pointer is a single token; anything with whitespace is an invocation.
     if any(character.isspace() for character in cleaned):
+        return None
+    if BARE_EXTENSION.match(cleaned):
         return None
     cleaned = cleaned.replace("\\", "/")
     for base in (root, root / source.parent, root / "scripts"):

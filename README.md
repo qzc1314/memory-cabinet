@@ -1,6 +1,6 @@
 # memory-cabinet
 
-> A cabinet for your AI's memory. It does not remember more — it makes forgetting survivable.
+![It does not remember more — it makes forgetting survivable. A layered memory desk for long-running agents: pointers are machine-checked, and a rule changes by procedure, not by editing the file.](docs/assets/cover.png)
 
 **What it is** — a layered memory desk (index → decision → detail → draft → raw) that an agent
 writes to through scripts, plus checkers that fail as soon as a pointer stops resolving, a

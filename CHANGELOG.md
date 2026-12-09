@@ -5,6 +5,10 @@
 - **Both READMEs open with what / who / how long.** The first screen used to be an essay;
   a visitor now learns in three sentences what the desk is, whether it is for them, and how
   many commands it takes to see it work. No code changes.
+- **A cover card sits under the title** (`docs/assets/cover.png`, 1280×640). It is the same
+  image used as the repository's social preview, so the link card and the repository show
+  the same thing. The card deliberately carries no version number — a version stamp in a
+  README goes stale, and this project is about not letting that happen.
 
 ## 1.0.1 — 2026-12-09
 

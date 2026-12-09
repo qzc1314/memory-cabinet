@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """Verify that every path mentioned in the memory desk actually exists.
 
 The rule this enforces: **a pointer that cannot be resolved is worse than no
@@ -32,7 +32,7 @@ SKIP_SCHEMES = ("http://", "https://", "mailto:", "file://", "#", "data:")
 def iter_candidates(path: Path):
     """Yield (line_number, raw_target) for every path-like reference."""
     in_fence = False
-    for number, line in enumerate(path.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
+    for number, line in enumerate(path.read_text(encoding="utf-8-sig", errors="replace").splitlines(), 1):
         if FENCE.match(line):
             in_fence = not in_fence
             continue

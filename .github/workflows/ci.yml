@@ -47,3 +47,13 @@ jobs:
           fi
           git checkout -- examples/minimal/_索引.md
           echo "structure checker correctly rejected state in a stable layer"
+
+      - name: The structure checker must reject subordinate files in the index
+        run: |
+          printf '\n| 方法 | `_资料/方法/长视频.md` | 要看时 |\n' >> examples/minimal/_索引.md
+          if python scripts/check_structure.py --root examples/minimal; then
+            echo "::error::the index accepted a file from a subdirectory"
+            exit 1
+          fi
+          git checkout -- examples/minimal/_索引.md
+          echo "structure checker correctly rejected a subordinate file in the index"

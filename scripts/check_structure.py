@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """Check the structural laws of the desk: size limits, layer discipline, staleness.
 
 The laws enforced here come from real failures, not taste:
@@ -26,17 +26,20 @@ from pathlib import Path
 
 DATE = re.compile(r"(20\d{2})-(\d{2})-(\d{2})")
 STATE_HEADING = re.compile(r"^#{1,3}\s*(当前状态|现在在做什么|current status|now working)", re.IGNORECASE)
+# A path that descends into a subdirectory, e.g. `_资料\方法\长视频.md` or `docs/x.md`.
+NESTED_REF = re.compile(r"[`（(\s]([^\s`（）()]+[\\/][^\s`（）()]*\.md)[`）)\s]")
+FENCE = re.compile(r"^\s*(```|~~~)")
 
 
 def load_config(root: Path) -> dict:
     config_path = root / "desk.json"
     if not config_path.exists():
         return {}
-    return json.loads(config_path.read_text(encoding="utf-8"))
+    return json.loads(config_path.read_text(encoding="utf-8-sig"))
 
 
 def count_lines(path: Path) -> int:
-    return len(path.read_text(encoding="utf-8", errors="replace").splitlines())
+    return len(path.read_text(encoding="utf-8-sig", errors="replace").splitlines())
 
 
 def newest_date(text: str) -> date | None:
@@ -82,7 +85,7 @@ def main(argv: list[str] | None = None) -> int:
         if not path.exists():
             problems.append(f"missing stable-layer file: {name}")
             continue
-        for number, line in enumerate(path.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
+        for number, line in enumerate(path.read_text(encoding="utf-8-sig", errors="replace").splitlines(), 1):
             if STATE_HEADING.match(line):
                 problems.append(
                     f"{name}:{number} carries a live status section - state belongs in the handoff, "
@@ -95,7 +98,7 @@ def main(argv: list[str] | None = None) -> int:
         if not path.exists():
             problems.append(f"missing handoff file: {handoff_name}")
         else:
-            content = path.read_text(encoding="utf-8", errors="replace")
+            content = path.read_text(encoding="utf-8-sig", errors="replace")
             if "YYYY-MM-DD" in content:
                 problems.append(
                     f"{handoff_name} still carries the template date placeholder - set it to today "
@@ -112,6 +115,35 @@ def main(argv: list[str] | None = None) -> int:
                             f"{handoff_name} was last dated {stamp.isoformat()} ({age} days ago) - "
                             "everything below it may be stale"
                         )
+
+    index_name = config.get("index")
+    exceptions = {entry.replace("\\", "/") for entry in config.get("index_exceptions", [])}
+    if index_name:
+        path = root / index_name
+        checks += 1
+        if not path.exists():
+            problems.append(f"missing index file: {index_name}")
+        else:
+            offenders: list[tuple[int, str]] = []
+            in_fence = False
+            for number, line in enumerate(path.read_text(encoding="utf-8-sig", errors="replace").splitlines(), 1):
+                if FENCE.match(line):
+                    in_fence = not in_fence
+                    continue
+                if in_fence:
+                    continue
+                for match in NESTED_REF.finditer(line):
+                    target = match.group(1).replace("\\", "/")
+                    if target in exceptions:
+                        continue
+                    offenders.append((number, target))
+            if offenders:
+                detail = ", ".join(f"line {n}: {t}" for n, t in offenders[:5])
+                problems.append(
+                    f"{index_name} names {len(offenders)} subdirectory file(s) directly ({detail}) - "
+                    "the index lists departments, not their staff; put these on the department page, "
+                    "or add the path to desk.json index_exceptions with a reason"
+                )
 
     print(f"structure checks: {checks}")
     if checks == 0:

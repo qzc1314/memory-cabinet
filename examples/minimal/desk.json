@@ -11,5 +11,9 @@
     "_决策.md": 120,
     "_交接.md": 80
   },
-  "stable_layers": ["_索引.md", "_决策.md"]
+  "stable_layers": [
+    "_索引.md",
+    "_决策.md"
+  ],
+  "index_exceptions": []
 }

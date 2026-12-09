@@ -74,7 +74,7 @@ description: "为长期项目建立和维护一套不会失忆的本地记忆（
 |---|---|
 | `templates/_操作手册.md` | **权威规则**：首次安装 / 接手 / 指针 / 脚本 / 改文件 / 自动化 / 个性化 / 存档 / 目录 |
 | `templates/_决策.md` + `_决策_附件.md` | 宪法与立法程序 |
-| `scripts/` | 两个检查器 + doctor + mem |
+| `scripts/` | 读（`mem.py list/get/stats`）· 搜（`mem_search.py`）· 写（`mem.py card/hypothesis/log`）· 筛查（两个 checker + `doctor.py`） |
 | `docs/architecture.md` | 三个隐喻与它为什么这么切 |
 | `docs/example-constitution.md` | 一份跑了三周的 24 条宪法（已脱敏） |
 | `examples/minimal/` | 能通过体检的最小示例 |

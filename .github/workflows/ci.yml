@@ -57,3 +57,13 @@ jobs:
           fi
           git checkout -- examples/minimal/_索引.md
           echo "structure checker correctly rejected a subordinate file in the index"
+
+      - name: The data plane reads, searches and writes
+        run: |
+          python scripts/mem.py --root examples/minimal list
+          python scripts/mem.py --root examples/minimal stats
+          python scripts/mem_search.py --root examples/minimal "索引" > /dev/null
+          python scripts/mem.py --root examples/minimal card "ci smoke" --body "written by ci"
+          python scripts/mem.py --root examples/minimal list | grep -q "卡_001"
+          git checkout -- examples/minimal/_卡片库.md
+          echo "read, search and write verbs all work"

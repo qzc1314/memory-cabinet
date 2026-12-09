@@ -109,8 +109,24 @@ NUMERALS = {
 SECTION_NUMBER = re.compile(r"^##\s+([零一二三四五六七八九十]+)\s*·", re.MULTILINE)
 
 
+def chinese_number(text: str) -> int | None:
+    """Parse 零 to 九十九, so a manual may be longer than ten sections."""
+    if text in NUMERALS:
+        return NUMERALS[text]
+    if "十" not in text:
+        return None
+    left, _, right = text.partition("十")
+    tens = NUMERALS.get(left, 1) if left else 1
+    ones = NUMERALS.get(right, 0) if right else 0
+    if left and left not in NUMERALS:
+        return None
+    if right and right not in NUMERALS:
+        return None
+    return tens * 10 + ones
+
+
 def check_counts(root: Path, config: dict) -> list[str]:
-    """Section numbers must be sequential: 零 一 二 … with no gaps and no repeats.
+    """Section numbers must be sequential: no gaps and no repeats.
 
     This is not cosmetic. A patch that inserts a section without renumbering makes
     every "见 §五" reference in the desk silently point at the wrong place, and
@@ -120,10 +136,11 @@ def check_counts(root: Path, config: dict) -> list[str]:
     if not manual.exists():
         return []
     text = manual.read_text(encoding="utf-8-sig", errors="replace")
-    numbers = [NUMERALS[name] for name in SECTION_NUMBER.findall(text) if name in NUMERALS]
+    parsed = [chinese_number(name) for name in SECTION_NUMBER.findall(text)]
+    numbers = [value for value in parsed if value is not None]
     if not numbers:
         return ["the manual has no numbered sections - headings lost their numbers"]
-    expected = list(range(len(numbers)))
+    expected = list(range(numbers[0], numbers[0] + len(numbers)))
     if numbers != expected:
         return [f"manual section numbers are not sequential: got {numbers}, expected {expected}"]
     return []

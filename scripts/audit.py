@@ -144,6 +144,8 @@ def check_rituals(root: Path, config: dict) -> list[str]:
     desk.json, and this check refuses any drift between them.
     """
     rituals = config.get("rituals") or []
+    if not rituals:
+        return []
     manual = root / "_操作手册.md"
     if not manual.exists():
         return ["desk.json declares rituals but _操作手册.md is missing"]

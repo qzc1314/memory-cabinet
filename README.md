@@ -16,7 +16,22 @@ pointer discipline that is machine-checked, and a legislative procedure for chan
 
 ---
 
-## The five laws
+## Three pillars
+
+Every rule points back to one of three pillars. Rules that point to none are decoration.
+
+| Pillar | Failure it prevents | Mechanism |
+|---|---|---|
+| **Automation** | The user does not know maintenance is needed, so nobody asks and the desk rots | L1/L2/L3 permissions, six triggers, one `doctor` command |
+| **Traceability** | Six months later nobody remembers why a rule exists | Cards carry evidence, decisions carry "what it prevents", the log is append-only, **checkers report counts** |
+| **Adaptation** | A generic skeleton never fits anyone, and users will not edit files themselves | Five first-run questions, a three-step gradient (cabinet → draft → constitution), an index that lists departments only |
+
+The order matters: without automation the other two rely on discipline; without traceability
+adaptation is guessing; without adaptation the first two just keep a template tidy.
+
+→ [docs/three-pillars.md](docs/three-pillars.md)
+
+## Five design laws
 
 ```
 1  Layer by decay rate, not by topic

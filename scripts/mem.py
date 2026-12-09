@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """The data plane: read and write the big files so the agent never loads them whole.
 
 Reading a 900-line card library to find one conclusion costs more context than the
@@ -36,6 +36,7 @@ from pathlib import Path
 
 CARD_ID = re.compile(r"^## 卡_(\d{3}) · (.+)$", re.MULTILINE)
 HYPOTHESIS_ID = re.compile(r"C-(\d{3})")
+DATE_STAMP = re.compile(r"记录日期：\s*(\d{4})-(\d{2})-(\d{2})")
 HEADING = re.compile(r"^##\s+", re.MULTILINE)
 
 
@@ -99,6 +100,9 @@ def main(argv: list[str] | None = None) -> int:
     change.add_argument("text")
     change.add_argument("--why", default="")
 
+    stale = sub.add_parser("stale", help="list cards past their review date (see desk.json review_days)")
+    stale.add_argument("--days", type=int, default=None, help="override desk.json review_days")
+
     args = parser.parse_args(argv)
     root = Path(args.root).resolve()
     names = config(root)
@@ -135,6 +139,32 @@ def main(argv: list[str] | None = None) -> int:
             count = len(path.read_text(encoding="utf-8-sig", errors="replace").splitlines()) if path.exists() else 0
             print(f"  {label:<11} {count:5d} lines  {name}")
         return 0
+
+    if args.command == "stale":
+        limit = args.days if args.days is not None else int(names.get("review_days", 90))
+        _, found = cards(root / names.get("cards", "_卡片库.md"))
+        today = date.today()
+        old = []
+        for identifier, title, body in found:
+            match = DATE_STAMP.search(body)
+            if not match:
+                old.append((identifier, title, "无日期"))
+                continue
+            try:
+                stamped = date(int(match.group(1)), int(match.group(2)), int(match.group(3)))
+            except ValueError:
+                old.append((identifier, title, "日期非法"))
+                continue
+            age = (today - stamped).days
+            if age > limit:
+                old.append((identifier, title, f"{age} 天"))
+        if not old:
+            print(f"all {len(found)} card(s) reviewed within {limit} days")
+            return 0
+        print(f"{len(old)} of {len(found)} card(s) past {limit} days:")
+        for identifier, title, age in old:
+            print(f"  {identifier}  {title[:44]:<44} {age}")
+        return 1
 
     if args.command == "card":
         target = names.get("cards", "_卡片库.md")

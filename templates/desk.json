@@ -16,5 +16,6 @@
     "_索引.md",
     "_决策.md"
   ],
-  "index_exceptions": []
+  "index_exceptions": [],
+  "review_days": 90
 }

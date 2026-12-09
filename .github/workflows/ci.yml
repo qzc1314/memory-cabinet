@@ -81,3 +81,14 @@ jobs:
             exit 1
           fi
           echo "audit passes on a fresh install and rejects a phantom script"
+
+      - name: The ritual table cannot drift from desk.json
+        run: |
+          cp /tmp/desk/_操作手册.md /tmp/manual.bak
+          sed -i 's/每天收尾 | 对话存档 + 删超期存档 + 更新交接/每天收尾 | 随便收一下/' /tmp/desk/_操作手册.md
+          if python scripts/audit.py --root /tmp/desk; then
+            echo "::error::the audit accepted a drifted ritual table"
+            exit 1
+          fi
+          cp /tmp/manual.bak /tmp/desk/_操作手册.md
+          echo "ritual table drift is caught"

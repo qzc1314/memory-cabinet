@@ -129,6 +129,42 @@ def check_counts(root: Path, config: dict) -> list[str]:
     return []
 
 
+def normalize(line: str) -> str:
+    """Compare prose, not punctuation: editors disagree about quotes and emphasis."""
+    for token in ('**', '`', ' ', '"', "'", '“', '”', '‘', '’', '「', '」', '《', '》'):
+        line = line.replace(token, '')
+    return line
+
+
+def check_rituals(root: Path, config: dict) -> list[str]:
+    """The schedule table must match desk.json, row for row.
+
+    Detecting "the same rule written twice, one copy updated" is not reliably
+    automatable. Eliminating the second copy is: the table is generated from
+    desk.json, and this check refuses any drift between them.
+    """
+    rituals = config.get("rituals") or []
+    manual = root / "_操作手册.md"
+    if not manual.exists():
+        return ["desk.json declares rituals but _操作手册.md is missing"]
+    text = manual.read_text(encoding="utf-8-sig", errors="replace")
+    flat = normalize(text)
+    problems = []
+    for item in rituals:
+        when = str(item.get("when", "")).strip()
+        action = str(item.get("do", "")).strip()
+        if not when or not action:
+            problems.append(f"malformed ritual entry in desk.json: {item}")
+            continue
+        if normalize(when) not in flat:
+            problems.append(f"ritual '{when}' is in desk.json but never appears in the manual")
+        elif normalize(f"{when}|{action}") not in flat:
+            problems.append(
+                f"ritual '{when}' drifted: the manual does not carry '{action}' verbatim"
+            )
+    return problems
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", default=".")
@@ -146,6 +182,7 @@ def main(argv: list[str] | None = None) -> int:
         ("orphans", check_orphans(root)),
         ("stale", check_stale(root, config)),
         ("counts", check_counts(root, config)),
+        ("rituals", check_rituals(root, config)),
     ]
 
     failures = 0

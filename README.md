@@ -2,6 +2,16 @@
 
 > A cabinet for your AI's memory. It does not remember more — it makes forgetting survivable.
 
+**What it is** — a layered memory desk (index → decision → detail → draft → raw) that an agent
+writes to through scripts, plus checkers that fail as soon as a pointer stops resolving, a
+status line leaks into a stable layer, or a date placeholder survives initialization.
+
+**Who it is for** — anyone whose agent outlives a single context window and keeps re-learning
+the same lessons; anyone who has watched a memory file grow until nobody reads it.
+
+**Start in three minutes** — clone, copy `templates/.`, run `doctor.py`; the doctor doubles as
+the setup checklist. → [Quick start](#quick-start)
+
 When a context window compacts, the AI wakes up as a new emperor with no memory of the
 previous reign. Most "AI memory" projects answer this by adding more markdown files for the
 model to read. That usually creates two new failures: pointers that no longer resolve, and

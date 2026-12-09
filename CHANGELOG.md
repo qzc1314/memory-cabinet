@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **Both READMEs open with what / who / how long.** The first screen used to be an essay;
+  a visitor now learns in three sentences what the desk is, whether it is for them, and how
+  many commands it takes to see it work. No code changes.
+
 ## 1.0.1 — 2026-12-09
 
 Found by dogfooding the cabinet on its own project, one hour after the first release.

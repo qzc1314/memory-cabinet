@@ -3,6 +3,14 @@
 > 别的记忆架构回答**「东西放哪、怎么取」**。
 > 这套回答**「规矩怎么改、改了怎么追、改错了怎么办」**。
 
+**它是什么** —— 一张分层记忆桌面（索引 → 决策 → 细节 → 草稿 → 原始），由 agent 通过脚本写入；
+外加一组检查器：指针失效、状态漏进稳定层、模板日期没填，都当场报错。
+
+**给谁用** —— 会话会跨过一次压缩、并且总在重复学同一课的人；看着记忆文件越来越长、最后没人读的人。
+
+**三分钟开始** —— 克隆、拷 `templates/.`、跑 `doctor.py`；doctor 同时也是初始化清单。
+→ [快速开始](#快速开始)
+
 [![build](https://github.com/qzc1314/memory-cabinet/actions/workflows/ci.yml/badge.svg)](https://github.com/qzc1314/memory-cabinet/actions/workflows/ci.yml)
 
 ---
